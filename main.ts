@@ -14,6 +14,8 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // rebuilt 2026-11-28 for transcript gate
+// Authored in a fresh post-opening session on 2026-11-28: this entrypoint copies app/ and screenshots/ to the output directory and writes dossier.json through the vendored make.fun library.
+// The output directory is /output inside the grader, or MAKEFUN_OUTPUT_DIR when run locally, so the same program hands the entry in both places.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
