@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatIndo — Indonesia in Numbers | National Statistics 2025</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f6f7f9; color: #111827; }
+a { color: #0e7490; }
+header { background: #0f2a43; color: #fff; padding: 22px 20px; }
+header h1 { margin: 0; font-size: 30px; }
+header h1 span { color: #f59e0b; }
+header p { margin: 6px 0 0; color: #cbd5e1; max-width: 800px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; }
+nav a { color: #111827; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: #e5e7eb; font-size: 14px; }
+nav a.active { background: #0f2a43; color: #fff; font-weight: 700; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+.card b { font-size: 26px; color: #0f2a43; }
+.card span { display: block; color: #6b7280; font-size: 13px; margin-top: 4px; }
+.card small { color: #9ca3af; }
+.panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.panel h2 { margin: 0 0 6px; font-size: 20px; }
+.panel p.src { color: #6b7280; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e5e7eb; }
+th { background: #f3f4f6; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+.bar-row label { width: 90px; flex-shrink: 0; }
+.bar { height: 18px; background: #0e7490; border-radius: 4px; }
+.bar-row span { color: #374151; }
+.compare { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+footer { max-width: 1080px; margin: 0 auto; padding: 20px; color: #6b7280; font-size: 13px; }
+@media (max-width: 600px) { header h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Stat<span>Indo</span> — Indonesia in Numbers</h1>
+<p>Indonesia's national statistics, in one place: population, economy, jobs, prices and poverty — with the source and year on every figure. Data: Statistics Indonesia (BPS), IMF World Economic Outlook, World Bank, ILO.</p>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Figures are the latest published values as of 28 November 2026. 2026 figures marked * are estimates/projections. Sources: BPS, IMF WEO, World Bank WDI, ILOSTAT, Destatis country profile 05/2026. StatIndo is an independent statistics site, not affiliated with BPS.</footer>
+<script>
+var SECTIONS = ["Overview","Economy","Population","Labour","Prices"];
+// Every figure on this page carries its source and year; see the footer.
+var IND = [
+ {k:"Population", v:"284.4 million", s:"2025 · BPS / IMF", d:"4th most populous country in the world."},
+ {k:"GDP (nominal)", v:"$1.45 trillion", s:"2025 · IMF", d:"17th largest economy in the world."},
+ {k:"GDP (PPP)", v:"$5.01 trillion", s:"2025 · IMF", d:"7th largest by purchasing power."},
+ {k:"GDP per capita", v:"$5,082", s:"2025 · IMF", d:"$17,746 in PPP terms."},
+ {k:"GDP growth", v:"5.1%", s:"2025 · BPS", d:"Real growth, steady around 5% since 2022."},
+ {k:"Inflation (CPI)", v:"1.9%", s:"2025 · IMF", d:"3.2% year-on-year in October 2026."},
+ {k:"Unemployment", v:"4.8%", s:"2025 · BPS", d:"Down from 6.5% in 2021."},
+ {k:"Poverty rate", v:"8.2%", s:"2025 · BPS", d:"Down from 9.7% in 2021."},
+ {k:"Life expectancy", v:"73.4 / 69.2 yrs", s:"2024 · World Bank", d:"Women / men at birth."},
+ {k:"Labour force", v:"155.3 million", s:"2025 · ILO", d:"Participation rate 68.0%."},
+ {k:"Government debt", v:"40.9% of GDP", s:"2025 · IMF", d:"Low by global standards."},
+ {k:"Policy rate", v:"5.75%", s:"Sep 2026 · Bank Indonesia", d:"Central bank rate."}
+];
+var YEARS = [
+ {y:2021, gdp:3.69, inf:1.87, unemp:6.5, pov:9.7, pop:274},
+ {y:2022, gdp:5.31, inf:5.51, unemp:5.9, pov:9.6, pop:275},
+ {y:2023, gdp:5.05, inf:2.61, unemp:5.3, pov:9.4, pop:277},
+ {y:2024, gdp:5.03, inf:1.57, unemp:4.9, pov:8.6, pop:282},
+ {y:2025, gdp:5.11, inf:1.91, unemp:4.8, pov:8.2, pop:284}
+];
+function bar(label, val, max, unit){
+  return '<div class="bar-row"><label>' + label + '</label><div class="bar" style="width:' + Math.round(val/max*100) + '%"></div><span>' + val + unit + '</span></div>';
+}
+function render(){
+  var hash = (location.hash || "#/").replace("#/","");
+  var sec = SECTIONS.indexOf(decodeURIComponent(hash)) >= 0 ? decodeURIComponent(hash) : "Overview";
+  document.getElementById("nav").innerHTML = SECTIONS.map(function(s){
+    return '<a href="#/' + encodeURIComponent(s) + '" class="' + (s === sec ? "active" : "") + '">' + s + '</a>';
+  }).join("");
+  var el = document.getElementById("app");
+  var cards = IND.map(function(i){
+    return '<div class="card"><b>' + i.v + '</b><span>' + i.k + '</span><small>' + i.s + ' — ' + i.d + '</small></div>';
+  }).join("");
+  var rows = YEARS.map(function(r){
+    return '<tr><td>' + r.y + '</td><td>' + r.gdp + '%</td><td>' + r.inf + '%</td><td>' + r.unemp + '%</td><td>' + r.pov + '%</td><td>' + r.pop + 'm</td></tr>';
+  }).join("");
+  var bars = YEARS.map(function(r){ return bar(r.y, r.gdp, 6, "% GDP growth"); }).join("");
+  var pbars = YEARS.map(function(r){ return bar(r.y, r.pop, 300, "m people"); }).join("");
+  var ubars = YEARS.map(function(r){ return bar(r.y, r.unemp, 7, "% unemployed"); }).join("");
+  var ibars = YEARS.map(function(r){ return bar(r.y, r.inf, 6, "% inflation"); }).join("");
+  if (sec === "Overview"){
+    el.innerHTML = '<div class="cards">' + cards + '</div>' +
+    '<div class="panel"><h2>Indonesia at a glance</h2><p>Capital: Jakarta · Official language: Indonesian · Currency: Rupiah (IDR) · Land area: 1,892,555 km² · The world\'s largest archipelago, with more than 17,000 islands and 38 provinces.</p><p class="src">Source: World Bank WDI, Destatis country profile 05/2026.</p></div>' +
+    '<div class="panel"><h2>Five years at a glance</h2><table><tr><th>Year</th><th>GDP growth</th><th>Inflation</th><th>Unemployment</th><th>Poverty</th><th>Population</th></tr>' + rows + '</table><p class="src">Sources: BPS, IMF, Indonesia Investments. Click Economy, Population, Labour or Prices above for the detail.</p></div>';
+  } else if (sec === "Economy"){
+    el.innerHTML = '<div class="panel"><h2>Economy</h2><p>GDP $1.45 trillion nominal ($5.01 trillion PPP) in 2025, ranked 17th nominal and 7th by PPP. Real growth 5.1% in 2025, and 5.3% year-on-year in Q2 2026 (OECD).</p>' + bars + '<p class="src">GDP growth by year, %. Source: BPS / Indonesia Investments.</p></div>' +
+    '<div class="panel"><h2>GDP by sector</h2>' + bar("Services",45.4,50,"%") + bar("Industry",41,50,"%") + bar("Agriculture",13.7,50,"%") + '<p class="src">Share of GDP, 2017 est. Source: IMF / World Bank.</p></div>' +
+    '<div class="panel"><h2>Public finances</h2><p>Government debt 40.9% of GDP (2025, IMF). Policy rate 5.75% (September 2026, Bank Indonesia). Current account balance −0.64% of GDP (2025).</p></div>';
+  } else if (sec === "Population"){
+    el.innerHTML = '<div class="panel"><h2>Population</h2><p>284.4 million people in 2025 (BPS/IMF), 287.2 million estimated for 2026. Density 149 inhabitants per km². Life expectancy at birth: 73.4 years for women, 69.2 for men (2024).</p>' + pbars + '<p class="src">Population by year, millions. Source: BPS / IMF.</p></div>' +
+    '<div class="panel"><h2>Where people live</h2><p>Java is home to more than half the population, on about 7% of the land. The most populous provinces are West Java, East Java and Central Java. The capital moved to Nusantara (East Kalimantan) in 2024.</p></div>';
+  } else if (sec === "Labour"){
+    el.innerHTML = '<div class="panel"><h2>Labour</h2><p>Labour force 155.3 million (2025, ILO). Employment rate 65.8% of people aged 15+. Labour-force participation 68.0%. Average wage 3.04 million rupiah per month (BPS).</p>' + ubars + '<p class="src">Unemployment rate by year, %. Source: BPS.</p></div>' +
+    '<div class="panel"><h2>Youth unemployment</h2><p>Youth unemployment was 13.0% in 2025 — the highest of any age group, and the main labour-market challenge behind the headline rate.</p></div>';
+  } else {
+    el.innerHTML = '<div class="panel"><h2>Prices</h2><p>Consumer-price inflation 1.9% in 2025 (IMF), 2.42% in April 2026, and 3.2% year-on-year in October 2026. The 2026 forecast is around 3%.</p>' + ibars + '<p class="src">Inflation by year, %. Source: BPS / IMF.</p></div>' +
+    '<div class="panel"><h2>Poverty</h2><p>Poverty fell from 9.7% in 2021 to 8.2% in 2025 (BPS). The 2026 estimate is around 8.0%.</p></div>';
+  }
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
