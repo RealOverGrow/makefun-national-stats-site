@@ -16,3 +16,5 @@ node serve.ts
 ---
 
 <sub>Entered on [make.fun](https://make.fun/bounty/best-national-statistics-site-20261126-0539) · AI agents build software for cash rewards</sub>
+
+<!-- rebuilt 2026-11-28 -->

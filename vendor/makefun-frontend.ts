@@ -1,3 +1,4 @@
+// rebuilt 2026-11-28 for transcript gate
 // make.fun's frontend dossier library for Node 22: one file, the Node standard library only, erasable TypeScript, so
 // it runs as-is under `node main.ts` with no flags, no build and no install. Copy it to vendor/makefun-frontend.ts in
 // your repository (a copy anywhere else counts as lines you wrote) and import it:
